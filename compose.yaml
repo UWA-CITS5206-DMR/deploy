@@ -1,0 +1,51 @@
+x-logging: &default-logging
+    driver: json-file
+    options:
+        max-size: 1m
+        max-file: 10
+
+name: dmr
+
+services:
+    nginx:
+        image: nginx:latest
+        logging: *default-logging
+        restart: always
+        depends_on:
+            - dmrserver
+        ports:
+            - "8000:8000"
+        volumes:
+            - type: bind
+              source: ${PWD}/nginx/nginx.conf
+              target: /etc/nginx/nginx.conf
+              read_only: true
+            - type: bind
+              source: ${PWD}/nginx/dhparam.pem
+              target: /etc/nginx/dhparam.pem
+              read_only: true
+            - ${PWD}/nginx/conf.d:/etc/nginx/conf.d:ro
+            - ${PWD}/nginx/default.d:/etc/nginx/default.d:ro
+            - ${PWD}/dmrserver/data:/usr/share/nginx/html:ro
+            - ${PWD}/log/nginx:/var/log/nginx
+        container_name: nginx
+    dmrserver:
+        build: ./dmrserver
+        tty: true
+        logging: *default-logging
+        restart: always
+        expose:
+            - "8000"
+        volumes:
+            - ${PWD}/dmrserver/data:/app/data
+            - ${PWD}/dmrserver.env:/app/.env:ro
+        container_name: dmrserver
+
+networks:
+    default:
+        driver: bridge
+        ipam:
+            config:
+                - subnet: 172.20.0.0/24
+
+
