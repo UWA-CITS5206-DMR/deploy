@@ -20,10 +20,6 @@ services:
               source: ${PWD}/nginx/nginx.conf
               target: /etc/nginx/nginx.conf
               read_only: true
-            - type: bind
-              source: ${PWD}/nginx/dhparam.pem
-              target: /etc/nginx/dhparam.pem
-              read_only: true
             - ${PWD}/nginx/conf.d:/etc/nginx/conf.d:ro
             - ${PWD}/nginx/default.d:/etc/nginx/default.d:ro
             - ${PWD}/dmrserver/data:/usr/share/nginx/html:ro
