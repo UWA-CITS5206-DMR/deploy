@@ -68,13 +68,9 @@ check_backend_updates() {
     
     # Check if local is behind remote
     local behind_count=$(git rev-list --count HEAD..origin/"$current_branch")
-    local ahead_count=$(git rev-list --count origin/"$current_branch"..HEAD)
     
     if [ "$behind_count" -gt 0 ]; then
         log_info "Backend is $behind_count commit(s) behind remote. Pulling changes..."
-        if [ "$ahead_count" -gt 0 ]; then
-            log_warn "Local has $ahead_count unpushed commit(s). This may cause conflicts."
-        fi
         
         # Pull changes
         git pull origin "$current_branch"
@@ -84,17 +80,9 @@ check_backend_updates() {
         return 0  # Updated
     fi
     
-    if [ "$ahead_count" -gt 0 ]; then
-        log_warn "Local is $ahead_count commit(s) ahead of remote. No pull needed."
-        cd "$WORK_DIR"
-        return 1  # Not updated (but ahead)
-    fi
-    
-    # Diverged state
-    log_warn "Local and remote have diverged. Pulling changes..."
-    git pull origin "$current_branch"
+    log_info "Backend is in sync with remote."
     cd "$WORK_DIR"
-    return 0  # Updated
+    return 1  # Not updated
 }
 
 clone_backend() {
