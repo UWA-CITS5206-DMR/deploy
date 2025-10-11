@@ -12,7 +12,7 @@ This repository contains deployment configurations and scripts for the Digital M
 
 We provide two comprehensive deployment guides:
 
-### [Automated Deployment Guide](AUTOMATED_DEPLOYMENT.md)
+### [Automated Deployment Guide](docs/AUTOMATED_DEPLOYMENT.md)
 
 **Recommended for most users** - Deploy with a single command using the `deploy.sh` script.
 
@@ -28,7 +28,7 @@ chmod +x deploy.sh
 ./deploy.sh
 ```
 
-### [Manual Deployment Guide](MANUAL_DEPLOYMENT.md)
+### [Manual Deployment Guide](docs/MANUAL_DEPLOYMENT.md)
 
 **For developers and custom setups** - Full control over the deployment process.
 
@@ -124,8 +124,8 @@ docker compose down
 
 For detailed troubleshooting, see:
 
-- [Automated Deployment Troubleshooting](AUTOMATED_DEPLOYMENT.md#troubleshooting)
-- [Manual Deployment Troubleshooting](MANUAL_DEPLOYMENT.md#troubleshooting)
+- [Automated Deployment Troubleshooting](docs/AUTOMATED_DEPLOYMENT.md#troubleshooting)
+- [Manual Deployment Troubleshooting](docs/MANUAL_DEPLOYMENT.md#troubleshooting)
 
 **Common quick fixes**:
 
@@ -151,16 +151,16 @@ For production environments:
    - Restrict `ALLOWED_HOSTS` to your domain
    - Configure CORS properly
 
-2. **Set up HTTPS/SSL** - See [Manual Deployment Guide](MANUAL_DEPLOYMENT.md#https-configuration)
+2. **Set up HTTPS/SSL** - See [Manual Deployment Guide](docs/MANUAL_DEPLOYMENT.md#https-configuration)
 
-3. **Configure backups** - See [Automated Deployment Guide](AUTOMATED_DEPLOYMENT.md#backup-recommendations)
+3. **Configure backups** - See [Automated Deployment Guide](docs/AUTOMATED_DEPLOYMENT.md#backup-recommendations)
 
-4. **Review the production checklist** - See [Manual Deployment Guide](MANUAL_DEPLOYMENT.md#production-deployment-checklist)
+4. **Review the production checklist** - See [Manual Deployment Guide](docs/MANUAL_DEPLOYMENT.md#production-deployment-checklist)
 
 ## Getting Help
 
-- **Automated Deployment Issues**: See [AUTOMATED_DEPLOYMENT.md](AUTOMATED_DEPLOYMENT.md)
-- **Manual Deployment Issues**: See [MANUAL_DEPLOYMENT.md](MANUAL_DEPLOYMENT.md)
+- **Automated Deployment Issues**: See [AUTOMATED_DEPLOYMENT.md](docs/AUTOMATED_DEPLOYMENT.md)
+- **Manual Deployment Issues**: See [MANUAL_DEPLOYMENT.md](docs/MANUAL_DEPLOYMENT.md)
 - **Backend Issues**: <https://github.com/UWA-CITS5206-DMR/dmrserver>
 - **Frontend Issues**: <https://github.com/UWA-CITS5206-DMR/react-ui>
 
@@ -171,4 +171,4 @@ For production environments:
 
 ---
 
-**Quick Links**: [Automated Guide](AUTOMATED_DEPLOYMENT.md) | [Manual Guide](MANUAL_DEPLOYMENT.md) | [Backend Repo](https://github.com/UWA-CITS5206-DMR/dmrserver) | [Frontend Repo](https://github.com/UWA-CITS5206-DMR/react-ui)
+**Quick Links**: [Automated Guide](docs/AUTOMATED_DEPLOYMENT.md) | [Manual Guide](docs/MANUAL_DEPLOYMENT.md) | [Backend Repo](https://github.com/UWA-CITS5206-DMR/dmrserver) | [Frontend Repo](https://github.com/UWA-CITS5206-DMR/react-ui)
