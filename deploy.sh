@@ -157,6 +157,29 @@ download_frontend() {
 # Docker Deployment Functions
 # ============================================================================
 
+check_data_directory() {
+    log_info "Checking data directory..."
+    
+    local data_dir="$BACKEND_DIR/data"
+    local db_file="$data_dir/db.sqlite3"
+    local static_dir="$data_dir/staticfiles"
+    
+    # Check if database exists
+    if [ ! -f "$db_file" ]; then
+        log_warn "Database file not found: $db_file"
+        return 1
+    fi
+    
+    # Check if staticfiles directory exists and is not empty
+    if [ ! -d "$static_dir" ] || [ -z "$(ls -A "$static_dir" 2>/dev/null)" ]; then
+        log_warn "Static files directory not found or empty: $static_dir"
+        return 1
+    fi
+    
+    log_info "Data directory contains database and static files"
+    return 0
+}
+
 check_container_running() {
     local container_name=$1
     
@@ -188,7 +211,6 @@ ensure_containers_running() {
             log_error "Failed to start containers"
             return 1
         fi
-        sleep 5
         
         # Verify containers started successfully
         for container in "${containers[@]}"; do
@@ -218,7 +240,6 @@ deploy_with_docker() {
             log_error "Docker compose failed"
             return 2
         fi
-        sleep 5
     elif [ "$frontend_updated" -eq 0 ]; then
         log_info "Restarting dmrnginx..."
         if ! docker compose restart dmrnginx; then
@@ -305,6 +326,15 @@ main() {
         log_info "=== Backend deployed ==="
     else
         log_info "=== Frontend deployed ==="
+    fi
+    
+    # Check if data directory needs initialization
+    if ! check_data_directory; then
+        log_info "Data directory incomplete, running migrations..."
+        if ! run_backend_migrations; then
+            log_error "Migrations failed"
+            exit 1
+        fi
     fi
     
     # Final verification that all containers are running
