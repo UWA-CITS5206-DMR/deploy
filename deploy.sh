@@ -5,7 +5,7 @@ set -e  # Exit on error
 # ============================================================================
 # Configuration
 # ============================================================================
-WORK_DIR=$(cd $(dirname $0) && pwd)
+WORK_DIR=$(cd "$(dirname "$0")" && pwd)
 BACKEND_REPO_URL="https://github.com/UWA-CITS5206-DMR/dmrserver"
 FRONTEND_REPO_URL="https://github.com/UWA-CITS5206-DMR/react-ui"
 BACKEND_DIR="$WORK_DIR/dmrserver"
@@ -37,57 +37,50 @@ check_backend_updates() {
     log_info "Checking backend for updates..."
     
     if [ ! -d "$BACKEND_DIR" ]; then
-        log_info "Backend directory not found. Will clone repository."
+        log_info "Backend directory not found. Cloning repository..."
         clone_backend
-        return 0  # Backend updated (newly cloned)
+        return 0
     fi
     
-    cd "$BACKEND_DIR"
+    cd "$BACKEND_DIR" || return 2
     
-    # Get current commit and branch info
-    local current_commit=$(git rev-parse HEAD)
-    local current_branch=$(git rev-parse --abbrev-ref HEAD)
+    local current_commit
+    local current_branch
+    current_commit=$(git rev-parse HEAD)
+    current_branch=$(git rev-parse --abbrev-ref HEAD)
     log_info "Current backend: $current_branch@${current_commit:0:8}"
     
-    # Fetch latest changes from remote without merging
-    log_info "Fetching latest changes from remote..."
     if ! git fetch origin "$current_branch" 2>/dev/null; then
-        log_warn "Failed to fetch from remote. Will try to pull."
+        log_warn "Failed to fetch from remote"
         cd "$WORK_DIR"
-        return 0  # Assume update needed
+        return 0
     fi
     
-    # Compare local HEAD with remote HEAD
-    local remote_commit=$(git rev-parse origin/"$current_branch")
+    local remote_commit
+    remote_commit=$(git rev-parse "origin/$current_branch")
     
     if [ "$current_commit" = "$remote_commit" ]; then
-        log_info "Backend is up to date with remote."
+        log_info "Backend is up to date"
         cd "$WORK_DIR"
-        return 1  # Not updated
+        return 1
     fi
     
-    # Check if local is behind remote
-    local behind_count=$(git rev-list --count HEAD..origin/"$current_branch")
+    local behind_count
+    behind_count=$(git rev-list --count "HEAD..origin/$current_branch")
     
-    if [ "$behind_count" -gt 0 ]; then
-        log_info "Backend is $behind_count commit(s) behind remote. Pulling changes..."
-        
-        # Pull changes
-        git pull origin "$current_branch"
-        local new_commit=$(git rev-parse HEAD)
-        log_info "Backend updated: ${current_commit:0:8} -> ${new_commit:0:8}"
-        cd "$WORK_DIR"
-        return 0  # Updated
-    fi
+    log_info "Backend is $behind_count commit(s) behind. Pulling changes..."
+    git pull origin "$current_branch"
     
-    log_info "Backend is in sync with remote."
+    local new_commit
+    new_commit=$(git rev-parse HEAD)
+    log_info "Backend updated: ${current_commit:0:8} -> ${new_commit:0:8}"
     cd "$WORK_DIR"
-    return 1  # Not updated
+    return 0
 }
 
 clone_backend() {
-    log_info "Cloning backend repository from $BACKEND_REPO_URL..."
     git clone "$BACKEND_REPO_URL" "$BACKEND_DIR"
+    cd "$WORK_DIR"
 }
 
 get_backend_version() {
@@ -107,34 +100,30 @@ check_frontend_updates() {
     
     mkdir -p "$FRONTEND_DIR"
     
-    # Get the latest release version from GitHub API
-    local latest_version=$(curl -s "https://api.github.com/repos/UWA-CITS5206-DMR/react-ui/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+    local latest_version
+    latest_version=$(curl -s "https://api.github.com/repos/UWA-CITS5206-DMR/react-ui/releases/latest" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
     
     if [ -z "$latest_version" ]; then
-        log_error "Failed to fetch latest frontend version from GitHub API."
-        return 2  # Error
+        log_error "Failed to fetch latest frontend version"
+        return 2
     fi
     
     log_info "Latest frontend version: $latest_version"
     
-    # Check if the current version matches the latest version
     if [ -f "$FRONTEND_VERSION_FILE" ]; then
-        local current_version=$(cat "$FRONTEND_VERSION_FILE")
+        local current_version
+        current_version=$(cat "$FRONTEND_VERSION_FILE")
         log_info "Current frontend version: $current_version"
         
         if [ "$current_version" = "$latest_version" ]; then
-            log_info "Frontend is up to date."
-            return 1  # Not updated
+            log_info "Frontend is up to date"
+            return 1
         fi
         
-        log_info "Frontend needs update: $current_version -> $latest_version"
-    else
-        log_info "No frontend version file found. Will download frontend."
+        log_info "Updating: $current_version -> $latest_version"
     fi
     
-    # Download and extract frontend
     download_frontend "$latest_version"
-    return $?
 }
 
 download_frontend() {
@@ -142,30 +131,26 @@ download_frontend() {
     local temp_file="/tmp/react-ui-dist-$$.tar.gz"
     local download_url="$FRONTEND_REPO_URL/releases/latest/download/react-ui-dist.tar.gz"
     
-    log_info "Downloading frontend from $download_url..."
+    log_info "Downloading frontend..."
     
     if ! wget -q --show-progress -O "$temp_file" "$download_url"; then
-        log_error "Failed to download frontend."
+        log_error "Failed to download frontend"
         rm -f "$temp_file"
-        return 2  # Error
+        return 2
     fi
     
-    log_info "Extracting frontend to $FRONTEND_DIR..."
+    log_info "Extracting frontend..."
     if ! tar -xzf "$temp_file" -C "$FRONTEND_DIR" --strip-components=1 2>/dev/null; then
-        log_error "Failed to extract frontend."
+        log_error "Failed to extract frontend"
         rm -f "$temp_file"
-        return 2  # Error
+        return 2
     fi
     
-    # Save version
     echo "$version" > "$FRONTEND_VERSION_FILE"
-    log_info "Frontend version saved: $version"
-    
-    # Clean up
     rm -f "$temp_file"
-    log_info "Frontend deployed successfully."
+    log_info "Frontend deployed: $version"
     
-    return 0  # Updated
+    return 0
 }
 
 # ============================================================================
@@ -176,37 +161,42 @@ deploy_with_docker() {
     local backend_updated=$1
     local frontend_updated=$2
     
-    if [ $backend_updated -eq 0 ]; then
-        log_info "Backend updated. Rebuilding Docker image..."
-        docker compose up -d --build
-    elif [ $frontend_updated -eq 0 ]; then
-        log_info "Only frontend updated. Restarting Nginx..."
-        docker compose restart nginx
-    else
-        log_info "No updates detected. Skipping Docker operations."
+    if [ "$backend_updated" -ne 0 ] && [ "$frontend_updated" -ne 0 ]; then
         return 1
     fi
     
-    if [ $? -ne 0 ]; then
-        log_error "Docker compose failed."
-        return 2
+    if [ "$backend_updated" -eq 0 ]; then
+        log_info "Rebuilding backend..."
+        if ! docker compose up -d --build; then
+            log_error "Docker compose failed"
+            return 2
+        fi
+    elif [ "$frontend_updated" -eq 0 ]; then
+        log_info "Restarting nginx..."
+        if ! docker compose restart nginx; then
+            log_error "Docker restart failed"
+            return 2
+        fi
     fi
     
-    log_info "Waiting for containers to be ready..."
     sleep 5
-    
     return 0
 }
 
 run_backend_migrations() {
-    log_info "Running Django migrations..."
-    docker exec -it dmrserver uv run python manage.py migrate
+    log_info "Running migrations..."
+    if ! docker exec -it dmrserver uv run python manage.py migrate; then
+        log_error "Migrations failed"
+        return 1
+    fi
     
     log_info "Collecting static files..."
-    docker exec -it dmrserver uv run python manage.py collectstatic --noinput
+    if ! docker exec -it dmrserver uv run python manage.py collectstatic --noinput; then
+        log_error "Static files collection failed"
+        return 1
+    fi
     
-    local backend_version=$(get_backend_version)
-    log_info "Backend deployed: $backend_version"
+    return 0
 }
 
 # ============================================================================
@@ -214,48 +204,46 @@ run_backend_migrations() {
 # ============================================================================
 
 main() {
-    cd "$WORK_DIR"
+    cd "$WORK_DIR" || exit 1
     
     log_info "=== Starting Deployment ==="
-    log_info "Work directory: $WORK_DIR"
     
-    # Check for updates
-    check_backend_updates
-    local backend_updated=$?
+    local backend_updated=0
+    check_backend_updates && backend_updated=0 || backend_updated=$?
     
-    check_frontend_updates
-    local frontend_updated=$?
+    local frontend_updated=0
+    check_frontend_updates && frontend_updated=0 || frontend_updated=$?
     
-    # Handle errors
-    if [ $backend_updated -eq 2 ] || [ $frontend_updated -eq 2 ]; then
-        log_error "Deployment failed due to errors."
+    if [ "$backend_updated" -eq 2 ] || [ "$frontend_updated" -eq 2 ]; then
+        log_error "Deployment failed"
         exit 1
     fi
     
-    # Check if any updates are needed
-    if [ $backend_updated -ne 0 ] && [ $frontend_updated -ne 0 ]; then
-        log_info "=== No updates detected ==="
-        log_info "Both frontend and backend are up to date."
-        log_info "Use 'docker compose restart' if you need to restart services."
+    if [ "$backend_updated" -ne 0 ] && [ "$frontend_updated" -ne 0 ]; then
+        log_info "=== No updates ==="
         exit 0
     fi
     
-    # Deploy with Docker
-    deploy_with_docker $backend_updated $frontend_updated
-    if [ $? -eq 2 ]; then
-        log_error "Docker deployment failed."
+    local deploy_result=0
+    deploy_with_docker "$backend_updated" "$frontend_updated" && deploy_result=0 || deploy_result=$?
+    
+    if [ "$deploy_result" -eq 2 ]; then
+        log_error "Deployment failed"
         exit 1
-    elif [ $? -eq 1 ]; then
-        # No deployment needed
+    fi
+    
+    if [ "$deploy_result" -eq 1 ]; then
         exit 0
     fi
     
-    # Run migrations if backend was updated
-    if [ $backend_updated -eq 0 ]; then
-        run_backend_migrations
-        log_info "=== Backend deployment completed ==="
+    if [ "$backend_updated" -eq 0 ]; then
+        if ! run_backend_migrations; then
+            log_error "Migrations failed"
+            exit 1
+        fi
+        log_info "=== Backend deployed ==="
     else
-        log_info "=== Frontend deployment completed ==="
+        log_info "=== Frontend deployed ==="
     fi
     
     log_info "=== Deployment successful ==="
