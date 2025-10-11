@@ -170,7 +170,7 @@ check_container_running() {
 ensure_containers_running() {
     log_info "Checking container status..."
     
-    local containers=("dmrserver" "nginx")
+    local containers=("dmrserver" "dmrnginx")
     local all_running=true
     
     for container in "${containers[@]}"; do
@@ -220,8 +220,8 @@ deploy_with_docker() {
         fi
         sleep 5
     elif [ "$frontend_updated" -eq 0 ]; then
-        log_info "Restarting nginx..."
-        if ! docker compose restart nginx; then
+        log_info "Restarting dmrnginx..."
+        if ! docker compose restart dmrnginx; then
             log_error "Docker restart failed"
             return 2
         fi
