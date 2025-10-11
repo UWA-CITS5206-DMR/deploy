@@ -171,6 +171,7 @@ deploy_with_docker() {
             log_error "Docker compose failed"
             return 2
         fi
+        sleep 5
     elif [ "$frontend_updated" -eq 0 ]; then
         log_info "Restarting nginx..."
         if ! docker compose restart nginx; then
@@ -178,8 +179,11 @@ deploy_with_docker() {
             return 2
         fi
     fi
+
+    if ! docker ps --format '{{.Names}}' | grep -qE "dmrserver|nginx"; then
+        docker compose up -d
+    fi
     
-    sleep 5
     return 0
 }
 
