@@ -24,6 +24,8 @@ We provide two comprehensive deployment guides:
 **Quick start**:
 
 ```bash
+cp dmrserver.env.example dmrserver.env
+nano dmrserver.env  # Edit settings as needed
 chmod +x deploy.sh
 ./deploy.sh
 ```
@@ -50,47 +52,87 @@ See the documentation guides for detailed requirements.
 
 ## Quick Start (Automated)
 
-1. **Configure environment variables**:
+1. **Clone this repository**:
 
    ```bash
-   nano dmrserver.env
+   git clone https://github.com/UWA-CITS5206-DMR/deploy
+   cd deploy
    ```
 
-   Update `SECRET_KEY`, `ALLOWED_HOSTS`, and other settings as needed.
+2. **Configure environment**:
 
-2. **Make script executable**:
+   ```bash
+   cp dmrserver.env.example dmrserver.env
+   nano dmrserver.env  # Edit settings as needed
+   ```
+
+3. **Run deployment**:
 
    ```bash
    chmod +x deploy.sh
-   ```
-
-3. **Deploy**:
-
-   ```bash
    ./deploy.sh
    ```
 
-4. **Verify**:
+   The script will automatically:
+   - Clone the backend repository (first time only)
+   - Download the latest frontend release
+   - Build and start Docker containers
+   - Run database migrations
+   - Verify everything is running
 
-   ```bash
-   docker compose ps
-   ```
-
-5. **Access application**: Open <http://localhost:8000>
+4. **Access the application**: <http://localhost:8000>
 
 ## Key Files
 
 - **`deploy.sh`** - Automated deployment script
 - **`compose.yaml`** - Docker service definitions
-- **`dmrserver.env`** - Django environment configuration
+- **`dmrserver.env.example`** - Django environment configuration template
+- **`dmrserver.env`** - Your environment configuration (created from .example)
 - **`nginx/`** - Web server and reverse proxy configuration
+
+## Deploy Script Commands
+
+The `deploy.sh` script supports multiple commands for different scenarios:
+
+```bash
+# Check for updates and deploy if available (default)
+./deploy.sh
+./deploy.sh update
+
+# Force rebuild without checking for updates
+./deploy.sh build
+
+# Complete clean rebuild (removes containers and images)
+./deploy.sh rebuild
+
+# Check current deployment status
+./deploy.sh status
+
+# Show help
+./deploy.sh help
+```
+
+### Options
+
+- `--force` - Skip confirmation prompts
+- `--skip-migrations` - Skip running database migrations
+
+**Examples:**
+
+```bash
+# Force complete rebuild
+./deploy.sh rebuild --force
+
+# Build without running migrations
+./deploy.sh build --skip-migrations
+```
 
 ## Maintenance
 
 ### Check for Updates
 
 ```bash
-./deploy.sh
+./deploy.sh update
 ```
 
 The script automatically checks both repositories for updates.
@@ -122,40 +164,47 @@ docker compose down
 
 ## Troubleshooting
 
-For detailed troubleshooting, see:
-
-- [Automated Deployment Troubleshooting](docs/AUTOMATED_DEPLOYMENT.md#troubleshooting)
-- [Manual Deployment Troubleshooting](docs/MANUAL_DEPLOYMENT.md#troubleshooting)
+For detailed troubleshooting, see the comprehensive [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) guide.
 
 **Common quick fixes**:
 
 ```bash
-# Rebuild containers
-docker compose build --no-cache
-docker compose up -d
+# Use rebuild command for clean start
+./deploy.sh rebuild --force
 
-# Run migrations
-docker exec -it dmrserver uv run python manage.py migrate
+# Run migrations manually
+docker exec dmrserver uv run python manage.py migrate
 
 # Collect static files
-docker exec -it dmrserver uv run python manage.py collectstatic --noinput
+docker exec dmrserver uv run python manage.py collectstatic --noinput
+
+# Check status
+./deploy.sh status
 ```
 
 ## Production Deployment
 
 For production environments:
 
-1. **Update security settings** in `dmrserver.env`:
+1. **Copy and configure environment**:
+
+   ```bash
+   cp dmrserver.env.example dmrserver.env
+   nano dmrserver.env
+   ```
+
+2. **Update security settings** in `dmrserver.env`:
    - Set `DEBUG=False`
    - Change `SECRET_KEY` to a secure random value
    - Restrict `ALLOWED_HOSTS` to your domain
+   - Add `CSRF_TRUSTED_ORIGINS` with your domain
    - Configure CORS properly
 
-2. **Set up HTTPS/SSL** - See [Manual Deployment Guide](docs/MANUAL_DEPLOYMENT.md#https-configuration)
+3. **Use HTTPS** - Configure SSL certificates and update nginx configuration
 
-3. **Configure backups** - See [Automated Deployment Guide](docs/AUTOMATED_DEPLOYMENT.md#backup-recommendations)
+4. **Set up backups** - Regularly backup `dmrserver/data/` directory
 
-4. **Review the production checklist** - See [Manual Deployment Guide](docs/MANUAL_DEPLOYMENT.md#production-deployment-checklist)
+5. **Monitor logs** - Check `log/nginx/` for access and error logs
 
 ## Getting Help
 

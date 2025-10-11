@@ -1,4 +1,6 @@
 .DS_Store
 dhparam.pem
-react/public
+react/
 dmrserver
+log/
+dmrserver.env
