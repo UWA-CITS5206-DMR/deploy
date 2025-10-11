@@ -157,6 +157,53 @@ download_frontend() {
 # Docker Deployment Functions
 # ============================================================================
 
+check_container_running() {
+    local container_name=$1
+    
+    if docker ps --format '{{.Names}}' | grep -q "^${container_name}$"; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+ensure_containers_running() {
+    log_info "Checking container status..."
+    
+    local containers=("dmrserver" "nginx")
+    local all_running=true
+    
+    for container in "${containers[@]}"; do
+        if check_container_running "$container"; then
+            log_info "Container '$container' is running"
+        else
+            log_warn "Container '$container' is not running"
+            all_running=false
+        fi
+    done
+    
+    if [ "$all_running" = false ]; then
+        log_info "Starting containers..."
+        if ! docker compose up -d; then
+            log_error "Failed to start containers"
+            return 1
+        fi
+        sleep 5
+        
+        # Verify containers started successfully
+        for container in "${containers[@]}"; do
+            if check_container_running "$container"; then
+                log_info "Container '$container' started successfully"
+            else
+                log_error "Container '$container' failed to start"
+                return 1
+            fi
+        done
+    fi
+    
+    return 0
+}
+
 deploy_with_docker() {
     local backend_updated=$1
     local frontend_updated=$2
@@ -180,8 +227,10 @@ deploy_with_docker() {
         fi
     fi
 
-    if ! docker ps --format '{{.Names}}' | grep -qE "dmrserver|nginx"; then
-        docker compose up -d
+    # Ensure all containers are running
+    if ! ensure_containers_running; then
+        log_error "Failed to ensure containers are running"
+        return 2
     fi
     
     return 0
@@ -224,7 +273,15 @@ main() {
     fi
     
     if [ "$backend_updated" -ne 0 ] && [ "$frontend_updated" -ne 0 ]; then
-        log_info "=== No updates ==="
+        log_info "=== No updates found ==="
+        
+        # Even if no updates, ensure containers are running
+        if ! ensure_containers_running; then
+            log_error "Failed to ensure containers are running"
+            exit 1
+        fi
+        
+        log_info "=== All containers verified ==="
         exit 0
     fi
     
@@ -248,6 +305,12 @@ main() {
         log_info "=== Backend deployed ==="
     else
         log_info "=== Frontend deployed ==="
+    fi
+    
+    # Final verification that all containers are running
+    if ! ensure_containers_running; then
+        log_error "Container verification failed"
+        exit 1
     fi
     
     log_info "=== Deployment successful ==="
