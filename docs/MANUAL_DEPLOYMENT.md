@@ -62,8 +62,8 @@ You have two options for the frontend:
 Download the latest pre-built frontend from GitHub releases:
 
 ```bash
-mkdir -p react/public
-cd react/public
+mkdir -p react/dist
+cd react/dist
 wget https://github.com/UWA-CITS5206-DMR/react-ui/releases/latest/download/react-ui-dist.tar.gz
 tar -xzf react-ui-dist.tar.gz --strip-components=1
 rm react-ui-dist.tar.gz
@@ -84,8 +84,8 @@ npm install
 npm run build
 
 # Copy build to deployment location
-mkdir -p ../react/public
-cp -r dist/public/* ../react/public/
+mkdir -p ../react/dist
+cp -r dist/* ../react/dist/
 cd ..
 ```
 
@@ -139,7 +139,7 @@ deploy/
 │       ├── media/
 │       └── static/
 └── react/
-    └── public/             # Frontend build
+    └── dist/               # Frontend build
         ├── index.html
         └── assets/
 ```
@@ -191,7 +191,7 @@ The `compose.yaml` defines two services:
 - Serves frontend and proxies API to backend
 - Volumes:
   - `./nginx/nginx.conf:/etc/nginx/nginx.conf` - Config
-  - `./react/public:/usr/share/nginx/html/react` - Frontend
+  - `./react/dist:/usr/share/nginx/html/react` - Frontend
   - `./dmrserver/data:/usr/share/nginx/html/dmrserver` - Static files
   - `./log/nginx:/var/log/nginx` - Logs
 
@@ -238,7 +238,7 @@ You have two options depending on how you deployed the frontend:
 #### Option A: Download new release (if you used pre-built release)
 
 ```bash
-cd react/public
+cd react/dist
 wget https://github.com/UWA-CITS5206-DMR/react-ui/releases/latest/download/react-ui-dist.tar.gz
 tar -xzf react-ui-dist.tar.gz --strip-components=1
 rm react-ui-dist.tar.gz
@@ -253,7 +253,7 @@ cd react-ui
 git pull origin main
 npm install
 npm run build
-cp -r dist/public/* ../react/public/
+cp -r dist/* ../react/dist/
 cd ..
 docker compose restart dmrnginx
 ```

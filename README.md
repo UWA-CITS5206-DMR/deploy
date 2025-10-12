@@ -89,6 +89,7 @@ See the documentation guides for detailed requirements.
 - **`dmrserver.env.example`** - Django environment configuration template
 - **`dmrserver.env`** - Your environment configuration (created from .example)
 - **`nginx/`** - Web server and reverse proxy configuration
+- **`react/dist/`** - Frontend build output directory
 
 ## Deploy Script Commands
 

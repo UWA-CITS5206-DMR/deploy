@@ -23,7 +23,7 @@ services:
             - ${PWD}/nginx/conf.d:/etc/nginx/conf.d:ro
             - ${PWD}/nginx/default.d:/etc/nginx/default.d:ro
             - ${PWD}/dmrserver/data:/usr/share/nginx/html/dmrserver:ro
-            - ${PWD}/react/public:/usr/share/nginx/html/react:ro
+            - ${PWD}/react/dist:/usr/share/nginx/html/react:ro
             - ${PWD}/log/nginx:/var/log/nginx
         container_name: dmrnginx
     dmrserver:

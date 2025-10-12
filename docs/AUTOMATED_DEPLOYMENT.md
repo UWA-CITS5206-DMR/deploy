@@ -256,7 +256,7 @@ This deployment repository uses:
 - `nginx/` - Nginx web server configuration
 - `dmrserver.env` - Backend environment variables
 - `dmrserver/` - Backend code (auto-cloned from [UWA-CITS5206-DMR/dmrserver](https://github.com/UWA-CITS5206-DMR/dmrserver))
-- `react/public/` - Frontend build (auto-downloaded from [UWA-CITS5206-DMR/react-ui](https://github.com/UWA-CITS5206-DMR/react-ui) releases)
+- `react/dist/` - Frontend build (auto-downloaded from [UWA-CITS5206-DMR/react-ui](https://github.com/UWA-CITS5206-DMR/react-ui) releases)
 
 For building from source, see the respective repository READMEs:
 

@@ -103,8 +103,8 @@ fatal: unable to access 'https://github.com/...'
 4. **Manual workaround:**
 
    ```bash
-   mkdir -p react/public
-   cd react/public
+   mkdir -p react/dist
+   cd react/dist
    wget https://github.com/UWA-CITS5206-DMR/react-ui/releases/latest/download/react-ui-dist.tar.gz
    tar -xzf react-ui-dist.tar.gz --strip-components=1
    rm react-ui-dist.tar.gz
@@ -614,7 +614,7 @@ API works (`/api/` returns data) but frontend shows 404.
 1. **Check frontend files exist:**
 
    ```bash
-   ls -la react/public/
+   ls -la react/dist/
    # Should contain index.html and assets/
    ```
 
@@ -691,14 +691,21 @@ Page displays but no CSS, images broken, console shows 404 errors.
    # Should contain admin/, rest_framework/, etc.
    ```
 
-3. **Check nginx configuration:**
+3. **Check frontend files directory:**
+
+   ```bash
+   ls -la react/dist/
+   # Should contain index.html and assets/
+   ```
+
+4. **Check nginx configuration:**
 
    ```bash
    docker exec dmrnginx nginx -t
    docker logs dmrnginx
    ```
 
-4. **Restart nginx:**
+5. **Restart nginx:**
 
    ```bash
    docker compose restart dmrnginx
@@ -721,7 +728,7 @@ Deployed new frontend but still seeing old version.
 2. **Verify new files are in place:**
 
    ```bash
-   ls -la react/public/
+   ls -la react/dist/
    cat react/.version  # Check version
    ```
 
@@ -760,7 +767,7 @@ Frontend environment variables are embedded at build time. If you change them:
    npm run build
    
    # Copy to deployment
-   cp -r dist/public/* ../react/public/
+   cp -r dist/* ../react/dist/
    ```
 
 2. **Or download and configure pre-built release** (not recommended for API URL changes)
